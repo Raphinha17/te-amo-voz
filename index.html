@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f7b6c8">
+  <title>Te amo ❤</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      min-height: 100vh; min-height: 100svh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem;
+      background: linear-gradient(160deg, #ffe4ec 0%, #f9c6d6 55%, #f3b1c9 100%);
+      color: #7a2a4a; font: 1.4rem/1.4 Georgia, "Times New Roman", serif; text-align: center;
+      padding: 1.5rem; overflow: hidden; position: relative;
+    }
+    /* Corazoncitos flotando (decoración) */
+    .flota { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .flota span {
+      position: absolute; bottom: -3rem; color: #ff8fab; opacity: .55;
+      animation: subir linear infinite;
+    }
+    @keyframes subir {
+      from { transform: translateY(0) rotate(0deg); }
+      to { transform: translateY(-115vh) rotate(25deg); }
+    }
+    main { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+
+    /* Corazón con CSS: dos círculos y un cuadrado girado */
+    .corazon {
+      position: relative; width: 160px; height: 150px; margin: 0; padding: 0;
+      border: 0; background: none; cursor: pointer; flex: none;
+      -webkit-tap-highlight-color: transparent;
+      animation: latido 1.8s ease-in-out infinite;
+      transform-origin: 50% 60%;
+    }
+    .corazon::before, .corazon::after {
+      content: ""; position: absolute; top: 0; width: 80px; height: 128px;
+      background: #ff4d74; border-radius: 80px 80px 0 0;
+      box-shadow: 0 10px 30px #ff4d7466;
+    }
+    .corazon::before { left: 80px; transform-origin: 0 100%; transform: rotate(-45deg); }
+    .corazon::after { left: 0; transform-origin: 100% 100%; transform: rotate(45deg); }
+    .corazon:focus-visible { outline: 3px solid #7a2a4a; outline-offset: 12px; border-radius: 20px; }
+    @keyframes latido {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.12); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.08); }
+    }
+
+    #mensaje { margin: 0; font-size: 1.9rem; font-style: italic; font-weight: normal; }
+    #pista { margin: 0; font-size: 1.2rem; min-height: 1.6em; color: #a33b64; }
+    @media (prefers-reduced-motion: reduce) {
+      .corazon, .flota span { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="flota" id="flota" aria-hidden="true"></div>
+  <main>
+    <button class="corazon" id="corazon" type="button" aria-label="Escuchar Te amo"></button>
+    <p id="mensaje">Te amo, Vanessa 💛</p>
+    <p id="pista" role="status"></p>
+  </main>
+  <audio id="audio" src="te-amo.mp3" preload="auto"></audio>
+  <script>
+    const audio = document.getElementById("audio");
+    const corazon = document.getElementById("corazon");
+    const pista = document.getElementById("pista");
+
+    // Corazoncitos con posiciones y velocidades distintas
+    const flota = document.getElementById("flota");
+    const simbolos = ["💗", "💕", "💖", "♥"];
+    for (let i = 0; i < 14; i++) {
+      const s = document.createElement("span");
+      s.textContent = simbolos[i % simbolos.length];
+      s.style.left = `${(i * 37) % 100}%`;
+      s.style.fontSize = `${0.8 + (i % 4) * 0.35}rem`;
+      s.style.animationDuration = `${12 + (i * 3) % 9}s`;
+      s.style.animationDelay = `-${(i * 5) % 14}s`;
+      flota.append(s);
+    }
+
+    function sonar() {
+      audio.currentTime = 0;
+      return audio.play().then(() => { pista.textContent = ""; });
+    }
+
+    // Autoplay: el navegador puede bloquearlo; si lo hace, se toca el corazón
+    sonar().catch(() => { pista.textContent = "Toca el corazón 💗"; });
+
+    corazon.addEventListener("click", () => {
+      sonar().catch(() => { pista.textContent = "No se pudo reproducir el audio 🥺"; });
+    });
+  </script>
+</body>
+</html>
